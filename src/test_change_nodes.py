@@ -1,5 +1,5 @@
 import unittest
-from main import text_node_to_html_node
+from change_nodes import text_node_to_html_node, split_nodes_delimiter
 from textnode import TextNode, TextType
 from htmlnode import HTMLNode, ParentNode, LeafNode
 
@@ -41,3 +41,24 @@ class TestTextToHTMLNode(unittest.TestCase):
         self.assertEqual(html_node.tag, "img")
         self.assertEqual(html_node.value, "")
         self.assertEqual(html_node.props, {"src": "www.boot.dev", "alt": "This is alt text"})
+
+class TestMarkdownToTextNode(unittest.TestCase):
+    def test_code(self):
+        node = TextNode("This is text with a `code block` word", TextType.PLAIN)
+        new_nodes = split_nodes_delimiter([node], "`", TextType.CODE)
+        self.assertEqual(new_nodes, [
+            TextNode("This is text with a ", TextType.PLAIN),
+            TextNode("code block", TextType.CODE),
+            TextNode(" word", TextType.PLAIN),
+        ])
+
+    def test_non_text(self):
+        node = TextNode("This is a **bolded** word", TextType.PLAIN)
+        node2 = TextNode("This is a URL node", TextType.LINK, "www.boot.dev")
+        new_nodes = split_nodes_delimiter([node, node2], "**", TextType.BOLD)
+        self.assertEqual(new_nodes, [
+            TextNode("This is a ", TextType.PLAIN), 
+            TextNode("bolded", TextType.BOLD), 
+            TextNode(" word", TextType.PLAIN),
+            TextNode("This is a URL node", TextType.LINK, "www.boot.dev")
+        ])
