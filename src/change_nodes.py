@@ -99,3 +99,12 @@ def extract_markdown_links(text):
         tups = (alt_text, url)
         result.append(tups)
     return result
+
+def text_to_textnodes(text):
+    result = [TextNode(text, TextType.PLAIN)]
+    result = split_nodes_delimiter(result, "**", TextType.BOLD)
+    result = split_nodes_delimiter(result, "_", TextType.ITALIC)
+    result = split_nodes_delimiter(result, "`", TextType.CODE)
+    result = split_nodes_image(result)
+    result = split_nodes_link(result)
+    return result
