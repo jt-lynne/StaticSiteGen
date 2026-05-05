@@ -36,6 +36,50 @@ def split_nodes_delimiter(old_nodes, delimiter, text_type):
             new_nodes.extend(chunk_nodes)
     return new_nodes
 
+def split_nodes_image(old_nodes):
+    new_nodes = []
+    for old_node in old_nodes:
+        if old_node.text_type != TextType.PLAIN:
+            new_nodes.append(old_node)
+        elif old_node.text_type == TextType.PLAIN:
+            img_tups = extract_markdown_images(old_node.text)
+            if len(img_tups) == 0:
+                new_nodes.append(old_node)
+            else:
+                remaining_text = old_node.text
+                for img_tup in img_tups:
+                    alt_text, url = img_tup
+                    split_texts = remaining_text.split(f"![{alt_text}]({url})", 1)   
+                    if split_texts[0] != "":
+                        new_nodes.append(TextNode(split_texts[0], TextType.PLAIN))
+                    new_nodes.append(TextNode(alt_text, TextType.IMAGE, url))
+                    remaining_text = split_texts[1]
+                if remaining_text != "":
+                    new_nodes.append(TextNode(remaining_text, TextType.PLAIN))
+    return new_nodes
+
+def split_nodes_link(old_nodes):
+    new_nodes = []
+    for old_node in old_nodes:
+        if old_node.text_type != TextType.PLAIN:
+            new_nodes.append(old_node)
+        elif old_node.text_type == TextType.PLAIN:
+            link_tups = extract_markdown_links(old_node.text)
+            if len(link_tups) == 0:
+                new_nodes.append(old_node)
+            else:
+                remaining_text = old_node.text
+                for link_tup in link_tups:
+                    alt_text, url = link_tup
+                    split_texts = remaining_text.split(f"[{alt_text}]({url})", 1)   
+                    if split_texts[0] != "":
+                        new_nodes.append(TextNode(split_texts[0], TextType.PLAIN))
+                    new_nodes.append(TextNode(alt_text, TextType.LINK, url))
+                    remaining_text = split_texts[1]
+                if remaining_text != "":
+                    new_nodes.append(TextNode(remaining_text, TextType.PLAIN))
+    return new_nodes
+
 def extract_markdown_images(text):
     result = []
     matches = re.findall(r"!\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
