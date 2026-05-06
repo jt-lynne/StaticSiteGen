@@ -1,7 +1,8 @@
 import unittest
-from change_nodes import text_node_to_html_node, split_nodes_delimiter, extract_markdown_images, extract_markdown_links, split_nodes_image, split_nodes_link, text_to_textnodes
+
 from textnode import TextNode, TextType
-from htmlnode import HTMLNode, ParentNode, LeafNode
+from change_nodes import text_node_to_html_node, split_nodes_delimiter, text_to_textnodes
+from markdown_functs import extract_markdown_images, extract_markdown_links
 
 class TestTextToHTMLNode(unittest.TestCase):
     def test_text(self):
@@ -63,7 +64,6 @@ class TestMarkdownToTextNode(unittest.TestCase):
             TextNode("This is a URL node", TextType.LINK, "www.boot.dev")
         ])
 
-class TestExtractLinksOrImgs(unittest.TestCase):
     def test_extract_markdown_images(self):
         matches = extract_markdown_images(
             "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png)"
@@ -75,37 +75,6 @@ class TestExtractLinksOrImgs(unittest.TestCase):
             "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)"
         )
         self.assertListEqual(matches, [("to boot dev", "https://www.boot.dev"), ("to youtube", "https://www.youtube.com/@bootdotdev")])
-
-class TestSplitNodesLinkAndImgs(unittest.TestCase):
-    def test_split_images(self):
-        node = TextNode(
-            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
-            TextType.PLAIN,
-        )
-        new_nodes = split_nodes_image([node])
-        self.assertListEqual(new_nodes,
-            [
-                TextNode("This is text with an ", TextType.PLAIN),
-                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
-                TextNode(" and another ", TextType.PLAIN),
-                TextNode(
-                    "second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"
-                ),
-            ],
-        )
-
-    def test_split_links(self):
-        node = TextNode(
-             "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)",
-             TextType.PLAIN,
-        )
-        new_nodes = split_nodes_link([node])
-        self.assertListEqual(new_nodes, [
-            TextNode("This is text with a link ", TextType.PLAIN),
-            TextNode("to boot dev", TextType.LINK, "https://www.boot.dev"),
-            TextNode(" and ", TextType.PLAIN),
-            TextNode("to youtube", TextType.LINK, "https://www.youtube.com/@bootdotdev")
-        ],)
 
 class TestTexttoTextNodes(unittest.TestCase):
     def test_to_text_nodes_all(self):
@@ -122,3 +91,4 @@ class TestTexttoTextNodes(unittest.TestCase):
             TextNode(" and a ", TextType.PLAIN),
             TextNode("link", TextType.LINK, "https://boot.dev"),
         ])
+

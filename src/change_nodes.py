@@ -1,6 +1,6 @@
 from textnode import TextNode , TextType
-from htmlnode import HTMLNode, LeafNode, ParentNode
-import re
+from htmlnode import LeafNode
+from markdown_functs import extract_markdown_images, extract_markdown_links
 
 def text_node_to_html_node(text_node):
     if text_node.text_type.value == None:
@@ -79,26 +79,6 @@ def split_nodes_link(old_nodes):
                 if remaining_text != "":
                     new_nodes.append(TextNode(remaining_text, TextType.PLAIN))
     return new_nodes
-
-def extract_markdown_images(text):
-    result = []
-    matches = re.findall(r"!\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
-    for match in matches:
-        alt_text = match[0]
-        url = match[1]
-        tups = (alt_text, url)
-        result.append(tups)
-    return result
-
-def extract_markdown_links(text):
-    result = []
-    matches = re.findall(r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
-    for match in matches:
-        alt_text = match[0]
-        url = match[1]
-        tups = (alt_text, url)
-        result.append(tups)
-    return result
 
 def text_to_textnodes(text):
     result = [TextNode(text, TextType.PLAIN)]
