@@ -2,7 +2,7 @@ import unittest
 
 from textnode import TextNode, TextType
 from change_nodes import split_nodes_image, split_nodes_link
-from markdown_functs import markdown_to_blocks
+from markdown_functs import markdown_to_blocks, BlockType, block_to_block_type
 
 class TestSplitNodesLinkAndImgs(unittest.TestCase):
     def test_split_images(self):
@@ -81,4 +81,58 @@ And perhaps another paragraph on a new line.
             ],
         )
  
- 
+class TestBlockToBlockType(unittest.TestCase):
+    def test_heading(self):
+        md = """
+# This is a heading
+"""
+        blocks = markdown_to_blocks(md)
+        type = block_to_block_type(blocks[0])
+        self.assertEqual(type, BlockType.HEADING)
+
+    def test_o_lists(self):
+        md = """
+1. This is ordered list
+2. This is another item
+"""
+        blocks = markdown_to_blocks(md)
+        type = block_to_block_type(blocks[0])
+        self.assertEqual(type, BlockType.O_LIST)
+    
+    def test_un_list(self):
+        md = """
+- this is unordered list
+- this is another item
+- maybe one more
+"""
+        blocks = markdown_to_blocks(md)
+        type = block_to_block_type(blocks[0])
+        self.assertEqual(type, BlockType.UN_LIST)
+    
+    def test_code(self):
+        md = """
+```
+this is some code
+and more code```
+"""
+        blocks = markdown_to_blocks(md)
+        type = block_to_block_type(blocks[0])
+        self.assertEqual(type, BlockType.CODE)
+    
+    def test_quote(self):
+        md = """
+>This is a quote
+> This is also a quote
+"""
+        blocks = markdown_to_blocks(md)
+        type = block_to_block_type(blocks[0])
+        self.assertEqual(type, BlockType.QUOTE)
+    
+    def test_para(self):
+        md = """
+This is just a paragraph
+"""
+        blocks = markdown_to_blocks(md)
+        type = block_to_block_type(blocks[0])
+        self.assertEqual(type, BlockType.PARA)
+
