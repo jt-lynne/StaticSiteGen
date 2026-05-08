@@ -1,6 +1,7 @@
 from textnode import TextNode , TextType
-from htmlnode import HTMLNode, LeafNode, ParentNode
+from building_functs import copy_files_recursive
 
 def main():
-    test = TextNode("testing text", TextType.LINKS, "https://www.boot.dev")
-    print(test)
+    copy_files_recursive("static", "public")
+
+main()
