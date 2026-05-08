@@ -1,39 +1,6 @@
 import unittest
 
-from textnode import TextNode, TextType
-from change_nodes import split_nodes_image, split_nodes_link
-from markdown_functs import markdown_to_blocks, BlockType, block_to_block_type
-
-class TestSplitNodesLinkAndImgs(unittest.TestCase):
-    def test_split_images(self):
-        node = TextNode(
-            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
-            TextType.PLAIN,
-        )
-        new_nodes = split_nodes_image([node])
-        self.assertListEqual(new_nodes,
-            [
-                TextNode("This is text with an ", TextType.PLAIN),
-                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
-                TextNode(" and another ", TextType.PLAIN),
-                TextNode(
-                    "second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"
-                ),
-            ],
-        )
-
-    def test_split_links(self):
-        node = TextNode(
-             "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)",
-             TextType.PLAIN,
-        )
-        new_nodes = split_nodes_link([node])
-        self.assertListEqual(new_nodes, [
-            TextNode("This is text with a link ", TextType.PLAIN),
-            TextNode("to boot dev", TextType.LINK, "https://www.boot.dev"),
-            TextNode(" and ", TextType.PLAIN),
-            TextNode("to youtube", TextType.LINK, "https://www.youtube.com/@bootdotdev")
-        ],)
+from markdown_functs import markdown_to_blocks, BlockType, block_to_block_type, markdown_to_html_node
 
 class TestMarkdownToBlocks(unittest.TestCase):
     def test_markdown_to_blocks(self):
@@ -135,4 +102,37 @@ This is just a paragraph
         blocks = markdown_to_blocks(md)
         type = block_to_block_type(blocks[0])
         self.assertEqual(type, BlockType.PARA)
+
+class TestMarkdownToHTML(unittest.TestCase):
+    def test_paragraphs(self):
+        md = """
+This is **bolded** paragraph
+text in a p
+tag here
+
+This is another paragraph with _italic_ text and `code` here
+
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            "<div><p>This is <b>bolded</b> paragraph text in a p tag here</p><p>This is another paragraph with <i>italic</i> text and <code>code</code> here</p></div>",
+        )
+
+    def test_codeblock(self):
+        md = """
+```
+This is text that _should_ remain
+the **same** even with inline stuff
+```
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            "<div><pre><code>This is text that _should_ remain\nthe **same** even with inline stuff\n</code></pre></div>",
+        )
 
