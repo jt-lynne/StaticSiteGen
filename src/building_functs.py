@@ -1,5 +1,6 @@
 import os
 import shutil
+from pathlib import Path
 from markdown_functs import markdown_to_html_node
 from change_nodes import extract_title
 
@@ -34,3 +35,13 @@ def generate_page(from_path, template_path, dest_path):
     os.makedirs(os.path.dirname(dest_path), exist_ok=True)
     with open(dest_path , "w") as f:
         f.write(updated_template)
+
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+    for file_name in os.listdir(dir_path_content):
+        from_path = dir_path_content + "/" + file_name
+        dest_path = dest_dir_path + "/" + file_name 
+        if os.path.isfile(from_path):
+            new_path = Path(dest_path).with_suffix(".html")
+            generate_page(from_path, template_path, new_path)
+        else:
+            generate_pages_recursive(from_path, template_path, dest_path)
