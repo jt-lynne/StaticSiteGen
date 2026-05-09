@@ -109,3 +109,9 @@ def extract_markdown_links(text):
         result.append(tups)
     return result
 
+def extract_title(markdown):
+    split_lines = markdown.split("\n")
+    for line in split_lines:
+        if line.startswith("# "):
+            return line[2:].strip()
+    raise Exception("No h1 markdown found")

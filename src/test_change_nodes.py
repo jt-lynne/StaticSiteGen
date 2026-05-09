@@ -1,7 +1,8 @@
 import unittest
 
 from textnode import TextNode, TextType
-from change_nodes import text_node_to_html_node, split_nodes_delimiter, text_to_textnodes, extract_markdown_links, extract_markdown_images, split_nodes_image, split_nodes_link
+from change_nodes import text_node_to_html_node, split_nodes_delimiter, text_to_textnodes, extract_markdown_links, extract_markdown_images, split_nodes_image, split_nodes_link, extract_title
+
 class TestTextToHTMLNode(unittest.TestCase):
     def test_text(self):
         node = TextNode("This is a text node", TextType.PLAIN)
@@ -120,4 +121,17 @@ class TestSplitNodesLinkAndImgs(unittest.TestCase):
             TextNode(" and ", TextType.PLAIN),
             TextNode("to youtube", TextType.LINK, "https://www.youtube.com/@bootdotdev")
         ],)
+
+class TestExtractTitle(unittest.TestCase):
+    def test_heading(self):
+        heading = extract_title("# Hello")
+        self.assertEqual(heading, "Hello")
+
+    def test_multiple_lines(self):
+        heading = extract_title("## Not h1\n# Yes")
+        self.assertEqual(heading, "Yes")
+    
+    def test_no_heading(self):
+        with self.assertRaises(Exception):
+            extract_title("## Only h2")
 

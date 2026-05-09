@@ -96,7 +96,7 @@ def markdown_to_html_node(markdown):
             case BlockType.O_LIST:
                 split_lines = block.split("\n")
                 parent_list = []
-                for line in enumerate(split_lines):
+                for line in split_lines:
                     dot_index = line.find(".")
                     cleaned = line[dot_index + 2:]
                     kids = text_to_children(cleaned)
