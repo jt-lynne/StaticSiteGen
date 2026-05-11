@@ -15,7 +15,7 @@ class HTMLNode():
             return string
         for prop in self.props:
             key = self.props[prop]
-            string += f" {prop}={key}"
+            string += f' {prop}="{key}"'
         return string
     
     def __repr__(self):
